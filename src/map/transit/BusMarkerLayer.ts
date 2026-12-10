@@ -23,6 +23,24 @@ const METERS_PER_DEG_LAT = 111_320;
 const MAASTRICHT_COS_LAT = Math.cos((50.849 * Math.PI) / 180);
 
 /**
+ * Adjusts a hex color lighter (>0) or darker (<0) while preserving its hue,
+ * so the 3D bus roof, body, and HVAC stay vividly matched to its route-number badge color.
+ */
+function shadeHexColor(hex: string, factor: number): string {
+  const clean = hex.trim().replace(/^#/, '');
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return hex;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  const adjust = (c: number) =>
+    factor >= 0
+      ? Math.round(c + (255 - c) * factor)
+      : Math.round(c * (1 + factor));
+  const toHex = (c: number) => Math.max(0, Math.min(255, c)).toString(16).padStart(2, '0');
+  return `#${toHex(adjust(r))}${toHex(adjust(g))}${toHex(adjust(b))}`;
+}
+
+/**
  * Projects a local vehicle-space rectangle (x = right/left meters, y = forward/rear meters)
  * rotated clockwise by `bearingDeg` around `[lng, lat]` into a closed GeoJSON Polygon ring.
  */
@@ -136,19 +154,38 @@ export class BusMarkerLayer {
         },
       });
 
-      // Multi-part 3D miniature coach geometry oriented along street heading
-      const scale = isSelected ? 1.18 : emphasized ? 1.0 : 0.84;
+      // Multi-part 3D miniature coach geometry oriented along street heading (large & full route-colored so every bus pops!)
+      const scale = isSelected ? 2.48 : emphasized ? 2.15 : 1.72;
       const halfL = 7.4 * scale;
-      const halfW = 2.25 * scale;
+      const halfW = 2.35 * scale;
+      const baseRouteColor = v.routeColor || '#1E8A96';
       const bodyColor = isStale
         ? '#B79C79'
         : emphasized
-          ? v.routeColor || '#1E8A96'
-          : '#A7B1B0';
-      const windowColor = isStale ? '#D8D4CC' : emphasized ? '#C9E7F0' : '#D6DFDF';
-      const windshieldColor = isStale ? '#E3DED6' : emphasized ? '#E2F5FC' : '#DFE7E7';
-      const roofColor = isSelected ? '#FFFDF7' : emphasized ? '#FAF5E9' : '#EAE4D8';
-      const hvacColor = isSelected ? '#EFE5D1' : '#DFD5C0';
+          ? baseRouteColor
+          : shadeHexColor(baseRouteColor, 0.35);
+      const windowColor = isStale
+        ? '#7E7265'
+        : emphasized
+          ? shadeHexColor(baseRouteColor, -0.52)
+          : '#6E7A7A';
+      const windshieldColor = isStale
+        ? '#8F8376'
+        : emphasized
+          ? shadeHexColor(baseRouteColor, -0.38)
+          : '#7B8787';
+      const roofColor = isStale
+        ? '#C4AB8A'
+        : isSelected
+          ? shadeHexColor(baseRouteColor, 0.14)
+          : emphasized
+            ? shadeHexColor(baseRouteColor, 0.06)
+            : shadeHexColor(baseRouteColor, 0.42);
+      const hvacColor = isStale
+        ? '#A08665'
+        : emphasized
+          ? shadeHexColor(baseRouteColor, -0.16)
+          : shadeHexColor(baseRouteColor, 0.22);
 
       const sharedProps = {
         vehicleKey: v.vehicleKey,
@@ -195,19 +232,19 @@ export class BusMarkerLayer {
         });
       };
 
-      // 1. Dark undercarriage & wheels base
+      // 1. Dark undercarriage & wheels base (grounds the bus cleanly on the street)
       addPart(
         'chassis',
-        -halfW * 0.9,
-        halfW * 0.9,
-        -halfL * 0.94,
-        halfL * 0.94,
+        -halfW * 0.92,
+        halfW * 0.92,
+        -halfL * 0.95,
+        halfL * 0.95,
         0,
         0.95 * scale,
-        '#38322E'
+        '#2C2623'
       );
 
-      // 2. Main route-colored lower coach body
+      // 2. Full route-colored lower coach body
       addPart(
         'body',
         -halfW,
@@ -215,19 +252,19 @@ export class BusMarkerLayer {
         -halfL,
         halfL,
         0.9 * scale,
-        3.15 * scale,
+        3.2 * scale,
         bodyColor
       );
 
-      // 3. Panoramic passenger window band
+      // 3. Sleek dark-tinted panoramic passenger windows (contrasts sharply against full route color)
       addPart(
         'windows',
-        -halfW * 0.95,
-        halfW * 0.95,
+        -halfW * 0.96,
+        halfW * 0.96,
         -halfL * 0.94,
         halfL * 0.88,
-        3.1 * scale,
-        4.6 * scale,
+        3.15 * scale,
+        4.55 * scale,
         windowColor
       );
 
@@ -238,32 +275,32 @@ export class BusMarkerLayer {
         halfW * 0.9,
         halfL * 0.85,
         halfL * 1.02,
-        2.35 * scale,
-        4.6 * scale,
+        2.4 * scale,
+        4.55 * scale,
         windshieldColor
       );
 
-      // 5. Warm ivory roof cap
+      // 5. Full route-colored roof cap (highly visible from overhead 3D camera!)
       addPart(
         'roof',
-        -halfW * 0.96,
-        halfW * 0.96,
-        -halfL * 0.98,
-        halfL * 0.97,
-        4.6 * scale,
-        5.25 * scale,
+        -halfW * 0.98,
+        halfW * 0.98,
+        -halfL * 0.99,
+        halfL * 0.98,
+        4.55 * scale,
+        5.35 * scale,
         roofColor
       );
 
-      // 6. Roof HVAC climate pod
+      // 6. Matching route-colored roof HVAC climate pod
       addPart(
         'hvac',
         -halfW * 0.56,
         halfW * 0.56,
         -halfL * 0.44,
         halfL * 0.24,
-        5.25 * scale,
-        5.9 * scale,
+        5.35 * scale,
+        6.0 * scale,
         hvacColor
       );
 
@@ -367,19 +404,19 @@ export class BusMarkerLayer {
             [
               'case',
               ['==', ['get', 'isSelected'], true],
-              0.74,
+              1.05,
               ['==', ['get', 'emphasized'], true],
-              0.58,
-              0.44,
+              0.84,
+              0.64,
             ],
             13.0,
             [
               'case',
               ['==', ['get', 'isSelected'], true],
-              0.84,
+              1.2,
               ['==', ['get', 'emphasized'], true],
-              0.68,
-              0.5,
+              0.98,
+              0.74,
             ],
           ],
           'icon-allow-overlap': true,
@@ -417,7 +454,7 @@ export class BusMarkerLayer {
         source: BUS_MARKERS_SOURCE_ID,
         layout: {
           'icon-image': ['get', 'badgeIconId'],
-          'icon-offset': [0, -30],
+          'icon-offset': [0, -48],
           'icon-rotation-alignment': 'viewport',
           'icon-pitch-alignment': 'viewport',
           'icon-size': [
@@ -428,28 +465,28 @@ export class BusMarkerLayer {
             [
               'case',
               ['==', ['get', 'isSelected'], true],
-              0.92,
+              1.1,
               ['==', ['get', 'emphasized'], true],
-              0.76,
-              0.58,
+              0.92,
+              0.72,
             ],
             14.5,
             [
               'case',
               ['==', ['get', 'isSelected'], true],
-              1.02,
+              1.2,
               ['==', ['get', 'emphasized'], true],
-              0.86,
-              0.66,
+              1.04,
+              0.8,
             ],
             16.5,
             [
               'case',
               ['==', ['get', 'isSelected'], true],
-              1.08,
+              1.28,
               ['==', ['get', 'emphasized'], true],
-              0.94,
-              0.74,
+              1.12,
+              0.88,
             ],
           ],
           'icon-allow-overlap': true,
