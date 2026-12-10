@@ -1,0 +1,6 @@
+{
+  "name": "Maastricht Live",
+  "description": "The City in Motion — Real-time urban intelligence and geospatial digital twin platform for Maastricht, Netherlands, by Beast Almanack.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

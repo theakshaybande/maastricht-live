@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#F8F3E6"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" stroke="#DDD2BE" stroke-width="2"/>
+  <!-- Turquoise Maas river sweep -->
+  <path d="M10 44C20 38 31 46 42 40C48 37 52 34 56 32V48C56 52.4 52.4 56 48 56H16C11.6 56 8 52.4 8 48V45.5C8.6 45 9.3 44.5 10 44Z" fill="#6CC3C9"/>
+  <path d="M12 48C21 43 32 49 43 44C48 42 52 39 55 37" stroke="#A7E4E8" stroke-width="2" stroke-linecap="round"/>
+  <!-- Terracotta Maastricht spire & gable skyline -->
+  <path d="M18 39V26L25 20L32 26V39H18Z" fill="#F4D4BC" stroke="#8C6B54" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M16.5 26.5L25 19L33.5 26.5" stroke="#C95D48" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Iconic red church tower silhouette -->
+  <rect x="35" y="18" width="11" height="20" rx="1.5" fill="#C95D48"/>
+  <path d="M37 18L40.5 10L44 18H37Z" fill="#4E5B65"/>
+  <!-- Tiny sunlit windows -->
+  <rect x="23" y="29" width="4" height="5" rx="1" fill="#FFFDF8"/>
+  <rect x="39" y="23" width="3" height="5" rx="1" fill="#FFFDF8"/>
+  <!-- Miniature stone bridge arch -->
+  <path d="M15 41H49" stroke="#FBF7EE" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

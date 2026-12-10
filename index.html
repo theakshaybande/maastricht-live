@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>Maastricht Live — Illustrated City Map &amp; Live Buses</title>
+    <meta
+      name="description"
+      content="Explore Maastricht as a living illustrated 3D miniature city with iconic landmarks and real-time Arriva bus tracking powered by Dutch OVapi open transit data."
+    />
+    <meta name="theme-color" content="#F8F3E6" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Maastricht Live" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Open Graph Social Preview -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Maastricht Live" />
+    <meta property="og:locale" content="en_NL" />
+    <meta
+      property="og:title"
+      content="Maastricht Live — Illustrated City Map & Live Buses"
+    />
+    <meta
+      property="og:description"
+      content="Explore Maastricht as a living illustrated 3D miniature city with iconic landmarks and real-time Arriva bus tracking powered by Dutch OVapi open transit data."
+    />
+    <meta property="og:image" content="/og-maastricht-live.jpg" />
+    <meta
+      property="og:image:alt"
+      content="Illustrated 3D miniature map of Maastricht, the Maas river, Sint Servaasbrug, Bonnefantenmuseum, and live buses"
+    />
+
+    <!-- Twitter / X Social Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Maastricht Live — Illustrated City Map & Live Buses"
+    />
+    <meta
+      name="twitter:description"
+      content="Explore Maastricht as a living illustrated 3D miniature city with iconic landmarks and real-time Arriva bus tracking."
+    />
+    <meta name="twitter:image" content="/og-maastricht-live.jpg" />
+
+    <!-- Schema.org Structured Data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Maastricht Live",
+        "applicationCategory": "TravelApplication",
+        "operatingSystem": "All",
+        "description": "Interactive illustrated 3D miniature map of Maastricht, Netherlands featuring iconic landmarks and genuine real-time OVapi bus tracking.",
+        "creator": {
+          "@type": "Organization",
+          "name": "Beast Almanack"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#F8F3E6] text-[#3B3027] antialiased selection:bg-[#D47A63]/20 selection:text-[#8E3C2B] overflow-hidden">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
