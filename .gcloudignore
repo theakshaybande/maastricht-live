@@ -1,0 +1,14 @@
+# Exclude internal AI Studio session artifacts, browser captures, and local dev scratch files
+.aistudio/
+.playwright-cli/
+.git/
+coverage/
+*.log
+.DS_Store
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Note: Runtime files (server.ts, src/, public/, dist/, package.json, metadata.json,
+# and prebuilt .cache/maastricht-gtfs/) are intentionally INCLUDED.

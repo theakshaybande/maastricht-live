@@ -1,5 +1,8 @@
 import type { GeoJSONSourceSpecification, StyleSpecification } from 'maplibre-gl';
-import { buildIllustratedTreesGeoJson } from '../illustratedTrees';
+import {
+  buildIllustrated3DTreesGeoJson,
+  buildIllustratedTreesGeoJson,
+} from '../illustratedTrees';
 
 export const OPENFREEMAP_PLANET_URL = 'https://tiles.openfreemap.org/planet';
 export const OPENFREEMAP_GLYPHS_URL = 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
@@ -7,6 +10,8 @@ export const BUILDINGS_3D_LAYER_ID = 'maastricht-buildings-3d';
 export const BUILDINGS_OUTLINE_LAYER_ID = 'maastricht-buildings-outline';
 export const BUILDINGS_SHADOW_LAYER_ID = 'maastricht-buildings-shadow';
 export const ILLUSTRATED_TREES_SOURCE_ID = 'maastricht-illustrated-trees';
+export const ILLUSTRATED_TREES_3D_SOURCE_ID = 'maastricht-illustrated-trees-3d';
+export const ILLUSTRATED_TREES_3D_LAYER_ID = 'illustrated-trees-3d';
 
 /**
  * Maastricht Illustrated (Default Style)
@@ -14,10 +19,11 @@ export const ILLUSTRATED_TREES_SOURCE_ID = 'maastricht-illustrated-trees';
  * genuine OpenStreetMap / Dutch BAG geography: warm ivory land, sage & mint parks,
  * soft turquoise Maas river, muted coral main roads, pastel cream/yellow/peach
  * residential buildings, muted terracotta historic architecture, warm gray
- * commercial volumes, gentle shadows, and miniature decorative trees.
+ * commercial volumes, gentle shadows, and stylized green 3D park trees.
  */
 export function createMaastrichtIllustratedStyle(): StyleSpecification {
   const treesGeoJson = buildIllustratedTreesGeoJson();
+  const trees3DGeoJson = buildIllustrated3DTreesGeoJson();
 
   return {
     version: 8,
@@ -45,6 +51,10 @@ export function createMaastrichtIllustratedStyle(): StyleSpecification {
       [ILLUSTRATED_TREES_SOURCE_ID]: {
         type: 'geojson',
         data: treesGeoJson as unknown as GeoJSONSourceSpecification['data'],
+      },
+      [ILLUSTRATED_TREES_3D_SOURCE_ID]: {
+        type: 'geojson',
+        data: trees3DGeoJson as unknown as GeoJSONSourceSpecification['data'],
       },
     },
     layers: [
@@ -568,6 +578,28 @@ export function createMaastrichtIllustratedStyle(): StyleSpecification {
           'circle-color': '#D4EFC8',
           'circle-translate': [-1.1, -1.1],
           'circle-opacity': 0.75,
+        },
+      },
+      // Stylized green 3D trees rising inside Maastricht parks & riverside greenery
+      {
+        id: ILLUSTRATED_TREES_3D_LAYER_ID,
+        type: 'fill-extrusion',
+        source: ILLUSTRATED_TREES_3D_SOURCE_ID,
+        minzoom: 12.6,
+        paint: {
+          'fill-extrusion-color': ['get', 'color'],
+          'fill-extrusion-base': ['get', 'base'],
+          'fill-extrusion-height': ['get', 'height'],
+          'fill-extrusion-vertical-gradient': true,
+          'fill-extrusion-opacity': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            12.6,
+            0.0,
+            13.2,
+            0.96,
+          ],
         },
       },
       // Gentle ground shadow cast by buildings onto warm ivory ground

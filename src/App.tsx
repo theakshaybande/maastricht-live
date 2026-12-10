@@ -1,3 +1,4 @@
+import { Bus, Loader2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AboutModal from './components/AboutModal';
 import { BottomStatusBar } from './components/BottomStatusBar';
@@ -135,10 +136,14 @@ export default function App() {
           : Date.now() - (vehRes.feedAgeSeconds ?? 0) * 1000;
         setLiveVehicles(vehRes.vehicles);
         setFeedAgeSeconds(vehRes.feedAgeSeconds);
-        setFeedStatus(
+        const computedStatus =
           vehRes.isStale || (vehRes.feedAgeSeconds !== null && vehRes.feedAgeSeconds > 180)
             ? 'stale'
-            : 'healthy'
+            : 'healthy';
+        setFeedStatus(
+          vehRes.vehicles.length === 0 && vehRes.feedTimestampIso === null
+            ? 'loading'
+            : computedStatus
         );
         if (routesRes.routes.length > 0) {
           setRoutes(routesRes.routes);
@@ -154,6 +159,18 @@ export default function App() {
     const pollId = window.setInterval(() => {
       void loadTransit();
     }, CLIENT_VEHICLE_POLL_MS);
+
+    // Quick local-cache re-check after 6s & 14s on cold load so buses show up immediately once server poll finishes
+    const quickRetry1 = window.setTimeout(() => {
+      if (lastFeedTimestampMsRef.current === null) {
+        void loadTransit();
+      }
+    }, 6_000);
+    const quickRetry2 = window.setTimeout(() => {
+      if (lastFeedTimestampMsRef.current === null) {
+        void loadTransit();
+      }
+    }, 14_000);
 
     // Tick local feed & per-vehicle GPS freshness every 15s so stale positions are never displayed as live
     const freshnessId = window.setInterval(() => {
@@ -186,6 +203,8 @@ export default function App() {
       cancelled = true;
       window.clearInterval(pollId);
       window.clearInterval(freshnessId);
+      window.clearTimeout(quickRetry1);
+      window.clearTimeout(quickRetry2);
     };
   }, []);
 
@@ -556,6 +575,24 @@ export default function App() {
                   }}
                 />
               )}
+
+              {/* Visible Loading Indicator Until Live Buses Appear On Map */}
+              {showBuses && liveVehicles.length === 0 && feedStatus !== 'offline' && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  data-testid="buses-loading-indicator"
+                  data-hud-chrome="true"
+                  className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-[#DDD2BE]/95 bg-[#FBF7EE]/95 px-3.5 py-1.5 text-[11.5px] font-medium text-[#4A3B30] shadow-md shadow-[#6C5842]/12 backdrop-blur-sm"
+                >
+                  <Loader2
+                    className="h-3.5 w-3.5 animate-spin text-[#2E8A99]"
+                    aria-hidden="true"
+                  />
+                  <Bus className="h-3.5 w-3.5 text-[#C8644D]" aria-hidden="true" />
+                  <span>Loading live Maastricht buses…</span>
+                </div>
+              )}
             </div>
 
             {/* Friendly Selected Bus Information Card */}
@@ -610,8 +647,8 @@ export default function App() {
               </div>
             )}
 
-            {/* Minimal Map Controls (Bottom-Right) */}
-            <div className="absolute right-3 bottom-16 sm:bottom-3 z-20">
+            {/* Minimal Map Controls (Right Edge, cleanly above Beast Almanack corner mark) */}
+            <div className="absolute right-3 bottom-16 sm:bottom-12 z-20">
               <MapControls
                 bearing={viewport.bearing}
                 styleId={styleId}
@@ -666,6 +703,23 @@ export default function App() {
               feedStatus={feedStatus}
               onOpenAbout={() => setAboutOpen(true)}
             />
+
+            {/* Beast Almanack Publisher Badge (Right Corner) */}
+            <button
+              type="button"
+              onClick={() => setAboutOpen(true)}
+              data-hud-chrome="true"
+              data-testid="beast-almanack-badge"
+              aria-label="Beast Almanack — About Maastricht Live"
+              title="Maastricht Live by Beast Almanack"
+              className="pointer-events-auto absolute top-14 right-3 sm:top-auto sm:bottom-3 z-20 inline-flex h-7 items-center gap-1.5 rounded-lg border border-[#DDD2BE]/90 bg-[#FBF7EE]/92 px-2.5 text-[10.5px] font-semibold tracking-[0.04em] uppercase text-[#5A493B] shadow-sm shadow-[#6C5842]/10 backdrop-blur-sm transition-colors hover:bg-[#EFE6D4] hover:text-[#2F251D] focus-visible:outline-2 focus-visible:outline-[#C96D56]"
+            >
+              <span
+                className="h-1.5 w-1.5 rounded-full bg-[#C8644D]"
+                aria-hidden="true"
+              />
+              <span>Beast Almanack</span>
+            </button>
 
             {aboutOpen && <AboutModal onClose={() => setAboutOpen(false)} />}
           </div>

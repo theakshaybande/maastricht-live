@@ -22,6 +22,7 @@ import {
   BUILDINGS_3D_LAYER_ID,
   BUILDINGS_OUTLINE_LAYER_ID,
   BUILDINGS_SHADOW_LAYER_ID,
+  ILLUSTRATED_TREES_3D_LAYER_ID,
 } from './styles/maastrichtIllustrated';
 
 const SEARCH_MARKER_SOURCE_ID = 'maastricht-search-focus';
@@ -488,6 +489,9 @@ export class GeoJsonLayerHost {
     }
     if (this.map.getLayer(BUILDINGS_SHADOW_LAYER_ID)) {
       this.map.setLayoutProperty(BUILDINGS_SHADOW_LAYER_ID, 'visibility', vis);
+    }
+    if (this.map.getLayer(ILLUSTRATED_TREES_3D_LAYER_ID)) {
+      this.map.setLayoutProperty(ILLUSTRATED_TREES_3D_LAYER_ID, 'visibility', vis);
     }
   }
 

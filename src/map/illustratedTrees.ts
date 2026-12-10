@@ -153,11 +153,70 @@ const TREE_GROVES: ReadonlyArray<TreeGroveAnchor> = [
       [5.7010, 50.8420, 0.96],
       [5.7013, 50.8414, 1.0],
       [5.7024, 50.8418, 0.9],
+      [5.7003, 50.8431, 0.95],
+      [5.7017, 50.8409, 1.05],
+    ],
+  },
+  {
+    // Jekerpark & western Stadspark riverbend greenery
+    zone: 'Jekerpark',
+    points: [
+      [5.6858, 50.8422, 1.1],
+      [5.6866, 50.8418, 1.15],
+      [5.6875, 50.8415, 1.05],
+      [5.6884, 50.8419, 1.12],
+      [5.6893, 50.8424, 1.0],
+      [5.6902, 50.8429, 1.08],
+    ],
+  },
+  {
+    // Maasboulevard & Sint-Servaasbrug riverside tree-lined green verge
+    zone: 'Maas Promenade',
+    points: [
+      [5.6967, 50.8481, 0.95],
+      [5.6966, 50.8473, 0.92],
+      [5.6965, 50.8466, 0.98],
+      [5.6978, 50.8511, 0.92],
+      [5.6979, 50.8519, 0.96],
     ],
   },
 ];
 
 const TONES: ReadonlyArray<IllustratedTreeProps['tone']> = ['sage', 'mint', 'olive'];
+
+export interface Illustrated3DTreePartProps {
+  part: 'trunk' | 'canopy' | 'crown';
+  zone: string;
+  base: number;
+  height: number;
+  color: string;
+}
+
+const METERS_PER_DEG_LAT = 111_320;
+const MAASTRICHT_COS_LAT = Math.cos((50.849 * Math.PI) / 180);
+
+function buildOctagonRing(
+  centerLng: number,
+  centerLat: number,
+  radiusMeters: number,
+  angleOffsetRad = 0
+): Array<[number, number]> {
+  const ring: Array<[number, number]> = [];
+  const dLatScale = 1 / METERS_PER_DEG_LAT;
+  const dLngScale = 1 / (METERS_PER_DEG_LAT * MAASTRICHT_COS_LAT);
+  const sides = 8;
+  for (let i = 0; i < sides; i += 1) {
+    const theta = angleOffsetRad + (i / sides) * Math.PI * 2;
+    const dx = Math.cos(theta) * radiusMeters;
+    const dy = Math.sin(theta) * radiusMeters;
+    ring.push([
+      Number((centerLng + dx * dLngScale).toFixed(6)),
+      Number((centerLat + dy * dLatScale).toFixed(6)),
+    ]);
+  }
+  ring.push(ring[0]);
+  return ring;
+}
 
 export function buildIllustratedTreesGeoJson(): GeoJsonFeatureCollection<IllustratedTreeProps> {
   const features: GeoJsonFeatureCollection<IllustratedTreeProps>['features'] = [];
@@ -178,6 +237,90 @@ export function buildIllustratedTreesGeoJson(): GeoJsonFeatureCollection<Illustr
           zone: grove.zone,
         },
       });
+      idx += 1;
+    }
+  }
+
+  return {
+    type: 'FeatureCollection',
+    features,
+  };
+}
+
+const CANOPY_PALETTE: Record<
+  IllustratedTreeProps['tone'],
+  { lower: string; crown: string }
+> = {
+  sage: { lower: '#5EA85D', crown: '#84CA7A' },
+  mint: { lower: '#6EB96C', crown: '#96DA8A' },
+  olive: { lower: '#4F9752', crown: '#75BD6E' },
+};
+
+/**
+ * Generates stylized low-poly green 3D trees (wooden trunk + tiered lush green foliage)
+ * strictly inside Maastricht's verified park greenery using MapLibre fill-extrusion.
+ */
+export function buildIllustrated3DTreesGeoJson(): GeoJsonFeatureCollection<Illustrated3DTreePartProps> {
+  const features: GeoJsonFeatureCollection<Illustrated3DTreePartProps>['features'] = [];
+  let idx = 0;
+
+  for (const grove of TREE_GROVES) {
+    for (const [lng, lat, size] of grove.points) {
+      const tone = TONES[idx % TONES.length];
+      const colors = CANOPY_PALETTE[tone];
+      const angleOffset = (idx % 4) * (Math.PI / 8);
+
+      // 1. Warm wooden trunk
+      features.push({
+        type: 'Feature',
+        id: `tree3d-${idx}-trunk`,
+        geometry: {
+          type: 'Polygon',
+          coordinates: [buildOctagonRing(lng, lat, 0.85 * size, angleOffset)],
+        },
+        properties: {
+          part: 'trunk',
+          zone: grove.zone,
+          base: 0,
+          height: Number((3.6 * size).toFixed(2)),
+          color: '#8B6849',
+        },
+      });
+
+      // 2. Main lush green 3D canopy
+      features.push({
+        type: 'Feature',
+        id: `tree3d-${idx}-canopy`,
+        geometry: {
+          type: 'Polygon',
+          coordinates: [buildOctagonRing(lng, lat, 4.3 * size, angleOffset)],
+        },
+        properties: {
+          part: 'canopy',
+          zone: grove.zone,
+          base: Number((3.1 * size).toFixed(2)),
+          height: Number((8.8 * size).toFixed(2)),
+          color: colors.lower,
+        },
+      });
+
+      // 3. Sunlit lighter-green upper crown
+      features.push({
+        type: 'Feature',
+        id: `tree3d-${idx}-crown`,
+        geometry: {
+          type: 'Polygon',
+          coordinates: [buildOctagonRing(lng, lat, 2.75 * size, angleOffset + Math.PI / 8)],
+        },
+        properties: {
+          part: 'crown',
+          zone: grove.zone,
+          base: Number((8.4 * size).toFixed(2)),
+          height: Number((11.8 * size).toFixed(2)),
+          color: colors.crown,
+        },
+      });
+
       idx += 1;
     }
   }
